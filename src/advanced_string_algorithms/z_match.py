@@ -119,7 +119,7 @@ def build_shift_table(pat, zsuf, m):
                 continue
             # C1 holds for this L; record the answer for char pat[m-L-1] (C2)
             c_idx = ord(pat[m - L - 1]) - _ASCII_MIN
-            if table[k + 1][c_idx] == FALLBACK:
+            if 0 <= c_idx < _SIGMA and table[k + 1][c_idx] == FALLBACK:
                 table[k + 1][c_idx] = m - L   # first hit = largest L = leftmost p
 
     return table
@@ -150,6 +150,7 @@ def search(txt, pat):
 
     zsuf  = compute_zsuf(pat)
     table = build_shift_table(pat, zsuf, m)
+    out_of_range_pat_chars = {c for c in pat if not (0 <= ord(c) - _ASCII_MIN < _SIGMA)}
 
     matches = []
     trace = []
@@ -181,7 +182,16 @@ def search(txt, pat):
 
         x     = txt[j + k]                        # bad character
         idx = ord(x) - _ASCII_MIN
-        p_out = table[k + 1][idx] if 0 <= idx < _SIGMA else m + 1
+        if 0 <= idx < _SIGMA:
+            p_out = table[k + 1][idx]
+        elif x in out_of_range_pat_chars:
+            p_out = m + 1
+            for L in range(m - k - 2, -1, -1):
+                if (L == 0 or zsuf[k + L] >= L) and pat[m - L - 1] == x:
+                    p_out = m - L
+                    break
+        else:
+            p_out = m + 1
 
         if p_out == m + 1:
             # No valid p found. Use the fallback shift.
