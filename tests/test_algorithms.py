@@ -27,6 +27,13 @@ def test_z_exact_match():
     assert exact_match("abc", "abcd") == []
 
 
+def test_z_exact_match_out_of_range_ascii_and_unicode():
+    assert exact_match("hello world hello world", "hello world") == [0, 12]
+    assert exact_match("a  a  a", "a  a") == [0, 3]
+    assert exact_match("café latte café", "café") == [0, 11]
+    assert exact_match("line1\nline2\nline1", "line1") == [0, 12]
+
+
 def test_rabin_karp():
     assert rabin_karp_match("abracadabra", "abra") == [0, 7]
     assert rabin_karp_match("aaaaa", "aa") == [0, 1, 2, 3]
@@ -36,7 +43,7 @@ def test_mod_exp_and_miller_rabin():
     assert mod_exp(7, 128, 13) == pow(7, 128, 13)
     for p in [2, 3, 5, 97, 7919]:
         assert miller_rabin(p, 20)
-    for n in [4, 9, 21, 561, 1105]:
+    for n in [-5, -1, 0, 1, 4, 9, 21, 561, 1105]:
         assert not miller_rabin(n, 20)
 
 

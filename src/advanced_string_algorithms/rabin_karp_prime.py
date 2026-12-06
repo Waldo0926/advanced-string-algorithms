@@ -42,6 +42,8 @@ def miller_rabin(n, k):
     for a square root of 1 other than 1 or n-1. It never rejects a real prime; a
     composite gets through with probability at most 4^(-k).
     """
+    if n < 2:                     # 0, 1, and negatives are not prime
+        return False
     if n == 2 or n == 3:          # small primes
         return True
     if n % 2 == 0:                # any other even number
